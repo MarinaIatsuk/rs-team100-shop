@@ -1,13 +1,24 @@
-import { describe, expect, it } from 'vitest';
-import { parseRoute, routeToHash } from './router';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { navigate, parseRoute, routeToHash } from './router';
 
 describe('parseRoute', () => {
+  it.each(['#constructor', '#toString', '#__proto__'])(
+    'неизвестный маршрут %s ведёт на «О нас»',
+    (hash) => {
+      expect(parseRoute(hash)).toEqual({ name: 'about' });
+    },
+  );
+
   it('открывает «О нас» на пустом hash', () => {
     expect(parseRoute('')).toEqual({ name: 'about' });
   });
 
   it('распознаёт корень', () => {
     expect(parseRoute('#/')).toEqual({ name: 'about' });
+  });
+
+  it('распознаёт прямую ссылку на страницу «О нас»', () => {
+    expect(parseRoute('#/about')).toEqual({ name: 'about' });
   });
 
   it('распознаёт каталог и корзину', () => {
