@@ -61,10 +61,9 @@ export class CartStore {
     this.updateLines([]);
   }
 
-  // TODO: Проверить применение действующих промокодов тестами, когда появятся правила скидок.
   applyPromoCode(promoCode: string): void {
-    const normalized = promoCode.trim();
-    getDiscountPercent(normalized);
+    const normalized = promoCode.trim().toUpperCase();
+    if (normalized && getDiscountPercent(normalized) === 0) return;
     this.promoCode = normalized;
     this.notify();
   }

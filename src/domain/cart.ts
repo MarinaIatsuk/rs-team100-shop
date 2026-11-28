@@ -53,24 +53,18 @@ export function countItems(lines: readonly CartLine[]): number {
   return lines.reduce((count, line) => count + line.quantity, 0);
 }
 
-
-
-// TODO: После согласования правил добавить действующие промокоды и скидки.
-// Пока скидка равна 0, а любой непустой промокод отклоняется.
 export function getDiscountPercent(promoCode = ''): number {
-  if (promoCode.trim()) {
-    throw new Error('Unknown promo code');
-  }
+  const normalized = promoCode.trim().toUpperCase();
+  if (normalized === 'RS2026') return 15;
+  if (normalized) console.warn(`Unknown promo code: ${normalized}`);
   return 0;
 }
 
-// TODO: После определения правил скидок обновить расчёт и тесты при необходимости.
 export function calculateTotals(
   lines: readonly CartLine[],
   products: readonly { id: string; price: number }[],
   promoCode = '',
 ): CartTotals {
-  const discountPercent = getDiscountPercent(promoCode);
   const subtotal = lines.reduce((sum, line) => {
     if (!Number.isInteger(line.quantity) || line.quantity < 1 || line.quantity > 99) {
       throw new RangeError('Cart quantity must be an integer between 1 and 99');
@@ -84,7 +78,10 @@ export function calculateTotals(
     }
     return sum + product.price * line.quantity;
   }, 0);
-  const discount = subtotal * discountPercent / 100;
+  const promoDiscount = getDiscountPercent(promoCode);
+  const orderDiscount = subtotal >= 8000 ? 10 : subtotal >= 4000 ? 5 : 0;
+  const discountPercent = subtotal > 0 ? Math.max(orderDiscount, promoDiscount) : 0;
+  const discount = Math.round(subtotal * discountPercent / 100);
   return {
     itemsCount: countItems(lines),
     subtotal,
