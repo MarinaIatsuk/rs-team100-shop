@@ -1,6 +1,6 @@
 import type { CartLine } from './cart';
 
-export const CART_STORAGE_KEY = 'cart';
+export const CART_STORAGE_KEY = 'team-shop-cart';
 
 export type CartStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
@@ -15,33 +15,44 @@ export function parseCart(
     data = JSON.parse(raw);
   } catch (error) {
     if (error instanceof SyntaxError) {
-      throw new Error('Invalid cart data: malformed JSON', { cause: error });
+      console.warn('Invalid cart data: malformed JSON', error);
+      return [];
     }
     throw error;
   }
 
-  if (!Array.isArray(data)) throw new Error('Invalid cart data: expected an array');
+  if (!Array.isArray(data)) {
+    console.warn('Invalid cart data: expected an array');
+    return [];
+  }
 
   const ids = new Set(products.map((product) => product.id));
   const seen = new Set<string>();
-  return data.map((item: unknown) => {
+  const lines: CartLine[] = [];
+  for (const item of data as unknown[]) {
     if (typeof item !== 'object' || item === null || !('productId' in item) ||
-        typeof item.productId !== 'string' || !('quantity' in item)) {
-      throw new Error('Invalid cart data: invalid item');
-    }
-    if (!ids.has(item.productId)) throw new Error(`Unknown product: ${item.productId}`);
-    if (seen.has(item.productId)) throw new Error(`Duplicate product: ${item.productId}`);
-    if (typeof item.quantity !== 'number' || !Number.isInteger(item.quantity) ||
+        typeof item.productId !== 'string' || !ids.has(item.productId) ||
+        seen.has(item.productId) || !('quantity' in item) ||
+        typeof item.quantity !== 'number' || !Number.isInteger(item.quantity) ||
         item.quantity < 1 || item.quantity > 99) {
-      throw new Error(`Invalid cart quantity for product: ${item.productId}`);
+      console.warn('Invalid cart data: discarded an invalid or duplicate item');
+      continue;
     }
     seen.add(item.productId);
-    return { productId: item.productId, quantity: item.quantity };
-  });
+    lines.push({ productId: item.productId, quantity: item.quantity });
+  }
+  return lines;
 }
 
 export function loadCart(storage: CartStorage, products: readonly { id: string }[]): CartLine[] {
-  return parseCart(storage.getItem(CART_STORAGE_KEY), products);
+  let raw: string | null;
+  try {
+    raw = storage.getItem(CART_STORAGE_KEY);
+  } catch (error) {
+    console.warn('Could not read cart from storage', error);
+    return [];
+  }
+  return parseCart(raw, products);
 }
 
 export function saveCart(
@@ -49,7 +60,10 @@ export function saveCart(
   lines: readonly CartLine[],
   products: readonly { id: string }[],
 ): void {
-  const raw = JSON.stringify(lines);
-  parseCart(raw, products);
-  storage.setItem(CART_STORAGE_KEY, raw);
+  const raw = JSON.stringify(parseCart(JSON.stringify(lines), products));
+  try {
+    storage.setItem(CART_STORAGE_KEY, raw);
+  } catch (error) {
+    console.warn('Could not save cart to storage', error);
+  }
 }
