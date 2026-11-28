@@ -14,7 +14,8 @@ const ROUTES: Readonly<Record<string, RouteName>> = {
 
 export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#/, '');
-  return { name: ROUTES[path] ?? 'about' };
+  const name = Object.hasOwn(ROUTES, path) ? ROUTES[path] : undefined;
+  return { name: name ?? 'about' };
 }
 
 export function routeToHash(name: RouteName): string {
