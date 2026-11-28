@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   addItem,
   calculateTotals,
@@ -108,9 +108,35 @@ describe('cart totals', () => {
       .toThrow(RangeError);
   });
 
-  it('reports unknown promo codes until discount rules are defined', () => {
+  it('ignores unknown promo codes and reports them', () => {
+    const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
     expect(getDiscountPercent('')).toBe(0);
-    expect(() => getDiscountPercent('UNKNOWN')).toThrow('Unknown promo code');
-    expect(() => calculateTotals([], [], 'UNKNOWN')).toThrow('Unknown promo code');
+    expect(calculateTotals([{ productId: 'mug', quantity: 1 }], [{ id: 'mug', price: 4000 }], 'UNKNOWN'))
+      .toEqual({ itemsCount: 1, subtotal: 4000, discount: 200, total: 3800, discountPercent: 5 });
+    expect(warning).toHaveBeenCalledWith('Unknown promo code: UNKNOWN');
+    warning.mockRestore();
+  });
+
+  it.each([
+    [3999, 0, 0, 3999],
+    [4000, 5, 200, 3800],
+    [7999, 5, 400, 7599],
+    [8000, 10, 800, 7200],
+  ])('applies the order discount at %i rubles', (price, percent, discount, total) => {
+    expect(calculateTotals([{ productId: 'mug', quantity: 1 }], [{ id: 'mug', price }]))
+      .toEqual({ itemsCount: 1, subtotal: price, discount, total, discountPercent: percent });
+  });
+
+  it('normalizes the promo code and uses the larger discount without adding percentages', () => {
+    expect(calculateTotals([{ productId: 'mug', quantity: 1 }], [{ id: 'mug', price: 100 }], 'RS2026'))
+      .toEqual({ itemsCount: 1, subtotal: 100, discount: 15, total: 85, discountPercent: 15 });
+    expect(calculateTotals([{ productId: 'mug', quantity: 1 }], [{ id: 'mug', price: 8000 }], '  rs2026  '))
+      .toEqual({ itemsCount: 1, subtotal: 8000, discount: 1200, total: 6800, discountPercent: 15 });
+  });
+
+  it('returns zero totals for an empty cart even with a valid promo code', () => {
+    expect(calculateTotals([], [], 'RS2026')).toEqual({
+      itemsCount: 0, subtotal: 0, discount: 0, total: 0, discountPercent: 0,
+    });
   });
 });

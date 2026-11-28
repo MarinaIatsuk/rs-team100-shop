@@ -72,9 +72,30 @@ describe('CartStore', () => {
     expect(listener).not.toHaveBeenCalled();
   });
 
-  it('rejects unknown promo codes without changing state', () => {
+  it('applies a normalized promo code and updates subscribers with discounted totals', () => {
     const store = new CartStore(products, createStorage());
-    expect(() => store.applyPromoCode('UNKNOWN')).toThrow('Unknown promo code');
+    store.addItem('mug');
+    const listener = vi.fn();
+    store.subscribe(listener);
+    store.applyPromoCode(' rs2026 ');
+    expect(store.getState().promoCode).toBe('RS2026');
+    expect(store.getState().totals.total).toBe(85);
+    expect(listener).toHaveBeenCalledTimes(1);
+    store.applyPromoCode(' ');
     expect(store.getState().promoCode).toBe('');
+    expect(store.getState().totals.total).toBe(100);
+  });
+
+  it('ignores an unknown promo code without replacing the active one', () => {
+    const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const store = new CartStore(products, createStorage());
+    store.applyPromoCode('RS2026');
+    const listener = vi.fn();
+    store.subscribe(listener);
+    store.applyPromoCode('unknown');
+    expect(store.getState().promoCode).toBe('RS2026');
+    expect(listener).not.toHaveBeenCalled();
+    expect(warning).toHaveBeenCalledWith('Unknown promo code: UNKNOWN');
+    warning.mockRestore();
   });
 });
