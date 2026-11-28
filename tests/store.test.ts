@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CartStore } from '../src/domain/store';
 
 const products = [
@@ -15,6 +15,10 @@ function createStorage(initial: string | null = null) {
 }
 
 describe('CartStore', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('loads persisted items, calculates totals and saves changes', () => {
     const storage = createStorage('[{"productId":"mug","quantity":2}]');
     const store = new CartStore(products, storage);
@@ -39,6 +43,39 @@ describe('CartStore', () => {
     expect(listener).toHaveBeenCalledTimes(1);
   });
 
+  it('restores the latest saved cart in a new store', () => {
+    const storage = createStorage();
+    const store = new CartStore(products, storage);
+    store.addItem('mug');
+    store.setQuantity('mug', 3);
+    store.addItem('lamp');
+    store.removeItem('lamp');
+    expect(new CartStore(products, storage).getState().lines)
+      .toEqual([{ productId: 'mug', quantity: 3 }]);
+    store.clear();
+    expect(new CartStore(products, storage).getState().lines).toEqual([]);
+  });
+
+  it('continues with an empty cart when the saved JSON is corrupt', () => {
+    const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const storage = createStorage('{');
+    const store = new CartStore(products, storage);
+    expect(store.getState().lines).toEqual([]);
+    store.addItem('mug');
+    expect(new CartStore(products, storage).getState().lines)
+      .toEqual([{ productId: 'mug', quantity: 1 }]);
+    expect(warning).toHaveBeenCalled();
+  });
+
+  it('starts with the valid lines when stored data is partly invalid', () => {
+    const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const store = new CartStore(products, createStorage(
+      '[{"productId":"missing","quantity":1},{"productId":"mug","quantity":2}]',
+    ));
+    expect(store.getState().lines).toEqual([{ productId: 'mug', quantity: 2 }]);
+    expect(warning).toHaveBeenCalled();
+  });
+
   it('changes quantities, removes and clears items', () => {
     const store = new CartStore(products, createStorage());
     store.addItem('mug');
@@ -61,15 +98,17 @@ describe('CartStore', () => {
     expect(store.getState().lines).toEqual([{ productId: 'mug', quantity: 1 }]);
   });
 
-  it('keeps state unchanged and does not notify if saving fails', () => {
+  it('updates state and notifies subscribers even if saving fails', () => {
+    const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const storage = createStorage();
     storage.setItem.mockImplementation(() => { throw new Error('write failed'); });
     const store = new CartStore(products, storage);
     const listener = vi.fn();
     store.subscribe(listener);
-    expect(() => store.addItem('mug')).toThrow('write failed');
-    expect(store.getState().lines).toEqual([]);
-    expect(listener).not.toHaveBeenCalled();
+    expect(() => store.addItem('mug')).not.toThrow();
+    expect(store.getState().lines).toEqual([{ productId: 'mug', quantity: 1 }]);
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(warning).toHaveBeenCalled();
   });
 
   it('applies a normalized promo code and updates subscribers with discounted totals', () => {
