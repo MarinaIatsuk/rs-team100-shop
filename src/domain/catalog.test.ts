@@ -8,7 +8,7 @@ const make = (id: string, price: number, rating: number): Product => ({
   category: 'lamps',
   price,
   rating,
-  emoji: '🛋️',
+  image: 'lamp.jpg',
   description: 'описание',
 });
 
