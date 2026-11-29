@@ -18,7 +18,7 @@ const MEMBERS: readonly Member[] = [
   github: '@MarinaIatsuk',
   },
   {
-    name: 'Имя',
+    name: 'Роман',
     role: 'корзина и данные',
     contribution:
        'Бизнес-логика корзины: количество, скидки по сумме и промокод, сохранение в localStorage '
