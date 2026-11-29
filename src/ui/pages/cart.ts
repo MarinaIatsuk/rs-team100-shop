@@ -48,7 +48,14 @@ export function renderCartPage(): HTMLElement {
       el(
         'li',
         { className: 'cart-line' },
-        el('span', { className: 'cart-emoji', text: product.image, attrs: { 'aria-hidden': 'true' } }),
+        el(
+        'span',
+        { className: 'cart-emoji' },
+        el('img', {
+          className: 'cart-thumb',
+          attrs: { src: product.image, alt: '', loading: 'lazy', 'aria-hidden': 'true' },
+        }),
+      ),
         el(
           'div',
           { className: 'cart-info' },
