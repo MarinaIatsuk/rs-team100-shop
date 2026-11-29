@@ -23,7 +23,14 @@ export function renderProductCard(product: Product): HTMLElement {
   return el(
     'article',
     { className: 'card' },
-    el('div', { className: 'card-media', text: product.emoji, attrs: { 'aria-hidden': 'true' } }),
+    el(
+      'div',
+      { className: 'card-media' },
+      el('img', {
+        className: 'card-image',
+        attrs: { src: product.image, alt: '', loading: 'lazy', 'aria-hidden': 'true' },
+      }),
+    ),
     el(
       'div',
       { className: 'card-body' },
