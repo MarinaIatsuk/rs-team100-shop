@@ -6,7 +6,7 @@ export interface Product {
   category: Category;
   price: number;
   rating: number;
-  emoji: string;
+  image: string;
   description: string;
 }
 

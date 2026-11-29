@@ -1,4 +1,12 @@
 import type { Product } from '../types';
+import ceramicsMug from '../pictures/ceramics-mug.jpg';
+import ceramicsVase from '../pictures/ceramics-vase.jpg';
+import lampArc from '../pictures/lamp-arc.jpg';
+import lampPillar from '../pictures/lamp-pillar.jpg';
+import paperNotebook from '../pictures/paper-notebook.jpg';
+import paperPoster from '../pictures/paper-poster.jpg';
+import textileCushion from '../pictures/textile-cushion.jpg';
+import textilePlaid from '../pictures/textile-plaid.jpg';
 
 export const PRODUCTS: Product[] = [
   {
@@ -7,7 +15,7 @@ export const PRODUCTS: Product[] = [
     category: 'lamps',
     price: 4900,
     rating: 4.8,
-    emoji: '🛋️',
+    image: lampArc,
     description: 'Тёплый свет для вечернего чтения, регулируемая высота.',
   },
   {
@@ -16,7 +24,7 @@ export const PRODUCTS: Product[] = [
     category: 'lamps',
     price: 7200,
     rating: 4.4,
-    emoji: '🕯️',
+    image: lampPillar,
     description: 'Высокий торшер с льняным абажуром и диммером.',
   },
   {
@@ -25,7 +33,7 @@ export const PRODUCTS: Product[] = [
     category: 'textile',
     price: 3100,
     rating: 4.9,
-    emoji: '🧶',
+    image: textilePlaid,
     description: 'Плотный хлопковый плед, не скатывается после стирки.',
   },
   {
@@ -34,7 +42,7 @@ export const PRODUCTS: Product[] = [
     category: 'textile',
     price: 1800,
     rating: 4.2,
-    emoji: '🪶',
+    image: textileCushion,
     description: 'Декоративная подушка с фактурной вышивкой.',
   },
   {
@@ -43,7 +51,7 @@ export const PRODUCTS: Product[] = [
     category: 'ceramics',
     price: 1200,
     rating: 4.7,
-    emoji: '☕',
+    image: ceramicsMug,
     description: 'Керамика ручной работы, глазурь цвета овсянки.',
   },
   {
@@ -52,7 +60,7 @@ export const PRODUCTS: Product[] = [
     category: 'ceramics',
     price: 2600,
     rating: 4.5,
-    emoji: '🏺',
+    image: ceramicsVase,
     description: 'Матовая ваза для сухоцветов и одиночных стеблей.',
   },
   {
@@ -61,7 +69,7 @@ export const PRODUCTS: Product[] = [
     category: 'paper',
     price: 900,
     rating: 4.1,
-    emoji: '📓',
+    image: paperNotebook,
     description: 'Точечная сетка, обложка из переработанного картона.',
   },
   {
@@ -70,7 +78,7 @@ export const PRODUCTS: Product[] = [
     category: 'paper',
     price: 1500,
     rating: 4.6,
-    emoji: '🖼️',
+    image: paperPoster,
     description: 'Печать на плотной бумаге, формат A3 без рамки.',
   },
 ];
