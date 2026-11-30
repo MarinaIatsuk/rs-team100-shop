@@ -40,4 +40,4 @@ TypeScript, Vanilla DOM, Vite, Vitest, CSS, localStorage, GitHub Actions.
 - *Deploy* [https://marinaiatsuk.github.io/rs-team100-shop/]
 - *GitHub Repo* [https://github.com/MarinaIatsuk/rs-team100-shop]
 - *Dashboard* [https://github.com/MarinaIatsuk/rs-team100-shop/issues?q=is%3Aissue+state%3Aclosed]
-- *Video* []
+- *Video* [https://youtu.be/aszWYAIeHs0]
